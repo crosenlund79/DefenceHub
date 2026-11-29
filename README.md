@@ -1,37 +1,48 @@
-# Godot / Claude Starter Pack — v1.2
+# DefenceHub
 
-Reusable **development instructions and design conventions** for future Godot 4 projects; this is **not a game, a functioning asset loader, or an implemented test framework**. We improve this pack with the user, ChatGPT and Claude before promoting a reviewed version to `main`.
+An alien monitoring terminal looking down on Earth — an acquisition that must survive until the fleet arrives. A reimagining of the Ludum Dare entry *Earth Assimilation Readiness Protocol* (original Unity source preserved in `UnityInpiration/`).
 
-## Contents
+**Status:** Mission 001 "Preparing the Acquisition" — first playable prototype. Godot **4.7.2**, GDScript, Windows x64.
 
-| File | Responsibility |
+## Play
+
+- **Windows build:** download the `DefenceHub-windows-x64` artifact from the latest *Windows build* run under GitHub Actions, unzip, run `DefenceHub.exe`.
+- **From source:** open the folder in Godot 4.7.x and press Play (main scene `src/ui/main.tscn`).
+
+| Input | Action |
 | --- | --- |
-| `CLAUDE.md` | Claude's entry point, preflight and work modes |
-| `docs/GODOT_CLAUDE_GUIDELINES.md` | Single authority for engineering, source control, scope and delivery rules |
-| `docs/DESIGN_WORKFLOW.md` | User / ChatGPT / Claude decision and handoff process |
-| `docs/PROJECT_BRIEF.md` | Single record for each game's design and approved current objective |
-| `docs/BACKLOG.md` | Deferred observations, never implicit authorization |
-| `assets/README.md` | Runtime art/audio override contract (`template_` fallbacks) |
-| `custom/` | User-owned override folder (`graphics/`, `audio/`); `.gdignore` keeps Godot from importing/packing it |
-| `tests/README.md` | Module, integration, manual and environment test expectations |
-| `.gitignore` | Editor-generated, local and binary artifacts ignored by default |
+| Mouse | Select signals on the map or in *Active tracks*; press console buttons |
+| `1`/`Q` · `2`/`W` · `3`/`E` · `4`/`R` | Scan · Ground · Orbital · File: no action |
+| `Tab` / `Shift+Tab` | Cycle tracks |
+| `Esc` | Suspend operation |
 
-## Pilot this master pack
+## Layout
 
-1. Review the rules and check for gaps or needless complexity with Claude Code in **review-only mode**.
-2. Approve changes explicitly. Keep review edits on a working branch, then inspect and merge to `main` only after approval.
-3. When stable, optionally mark `_StarterGodotPack` as a **GitHub template repository**.
-4. For a new project, choose **Use this template**, then complete `docs/PROJECT_BRIEF.md` and hold a design review **before any game code**.
+| Path | Responsibility |
+| --- | --- |
+| `src/core/` | Headless rules: `Simulation` (incidents, interventions, stability/escalation, evaluation), `World` (sites and damage), `Incident`, `IntelReport` (what the operator is shown), `CommandVoice` (fleet transmissions), `Balance` (every tunable number), `SiteData` (88 sites recovered from the original map) |
+| `src/ui/` | Presentation: `main` (screen flow, CRT overlay), `MapView`, `GameScreen`, `MainMenu`, `ResultsScreen`, `Look` (palette/theme), `Widgets`, `AudioDirector` |
+| `src/assets/` | `AssetResolver`: runtime `custom/` overrides with `template_` fallbacks |
+| `assets/` | Default graphics, audio (original jam sounds + generated cues) and CC0 Pixel Operator fonts |
+| `tests/run_tests.gd` | Headless checks (see `tests/README.md`) |
+| `.github/workflows/windows-build.yml` | Imports, tests and exports the portable Windows build as an artifact |
 
-### Starter review prompt
+**Balancing:** edit defaults in `src/core/balance.gd`. All values are provisional.
 
-> This is the `_StarterGodotPack` reusable template, not a game. Read `CLAUDE.md` and all referenced guidance. Review for contradictory rules, real Godot 4 pitfalls, unnecessary complexity and scope creep. Propose minimal improvements with trade-offs. Do not edit files, create branches, generate game code or export a build without my explicit approval.
+**Replacing art/audio:** drop files into `custom/graphics/` or `custom/audio/` (in the project, or next to the exported `.exe`) using the logical names listed in `tools/build/README_CUSTOM.txt`, then restart. Contract: `assets/README.md`.
 
-## Reuse in a game repository
+## Build locally
 
-- **Replace this README with the game's README.** Preserve `CLAUDE.md`, the rules and relevant conventions; fill out `docs/PROJECT_BRIEF.md` only with user-confirmed decisions.
-- `src/<module>/`, automated tests and the minimal asset resolver are introduced when an approved game objective needs them—not prebuilt speculatively in this template.
-- The runtime override behavior (Windows/Linux, effective after restarting the game) is required in games that use replaceable assets. This documentation **does not itself implement that loader**; the first relevant implementation must test it.
-- Template updates do **not** automatically flow into existing games. Review changes case by case.
+```bash
+godot --headless --path . --import
+```
 
-**Operating principle:** Build what's needed. Test it. Preserve what works. Report what was discovered. Then stop.
+```bash
+godot --headless --path . --export-release "Windows Desktop" build/windows/DefenceHub.exe
+```
+
+Requires the Godot 4.7.2 export templates (`windows_release_x86_64.exe`).
+
+## Working rules
+
+Development follows `CLAUDE.md` and `docs/GODOT_CLAUDE_GUIDELINES.md`; decisions and approvals are recorded in `docs/PROJECT_BRIEF.md`, deferred observations in `docs/BACKLOG.md`.
